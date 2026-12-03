@@ -6,13 +6,13 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 
 ```xml
 <dependency>
-    <groupId>com.enchf</groupId>
+    <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
     <version>0.1.0</version>
 </dependency>
 ```
 
-For local development, install the library into your Maven repository with `mvn install` before adding it to a consumer project.
+After the library is published to Maven Central, consumers can add it directly without installing it locally. Until the first release is published, use `mvn install` for local development.
 
 ## Define a puzzle solver
 
@@ -21,9 +21,9 @@ A solver class uses `@AdventProblem` to identify its edition and day. Implement 
 ```java
 package com.example.aoc;
 
-import com.enchf.aoc.annotation.AdventProblem;
-import com.enchf.aoc.api.PartOneSolver;
-import com.enchf.aoc.api.PartTwoSolver;
+import io.github.enchf.aoc.annotation.AdventProblem;
+import io.github.enchf.aoc.api.PartOneSolver;
+import io.github.enchf.aoc.api.PartTwoSolver;
 
 @AdventProblem(edition = 2025, day = 1)
 public class Day01 implements PartOneSolver, PartTwoSolver {
@@ -63,20 +63,17 @@ Use `InputSelection.official()` for `input.txt`, `InputSelection.sample(1)` for 
 ## Build and run a plan
 
 ```java
-import com.enchf.aoc.discovery.PuzzlePart;
-import com.enchf.aoc.discovery.ProblemDiscovery;
-import com.enchf.aoc.execution.EditionPlan;
-import com.enchf.aoc.execution.ProblemId;
-import com.enchf.aoc.execution.ProblemPlan;
-import com.enchf.aoc.execution.ProblemRunner;
-import com.enchf.aoc.execution.RunPlan;
-import com.enchf.aoc.result.ExecutionStatus;
-import com.enchf.aoc.input.ClasspathInputLoader;
-import com.enchf.aoc.input.InputSelection;
-import com.enchf.aoc.result.RunReport;
+import io.github.enchf.aoc.discovery.ProblemDiscovery;
+import io.github.enchf.aoc.execution.EditionPlan;
+import io.github.enchf.aoc.execution.ProblemId;
+import io.github.enchf.aoc.execution.ProblemPlan;
+import io.github.enchf.aoc.execution.ProblemRunner;
+import io.github.enchf.aoc.execution.RunPlan;
+import io.github.enchf.aoc.result.ExecutionStatus;
+import io.github.enchf.aoc.input.ClasspathInputLoader;
+import io.github.enchf.aoc.input.InputSelection;
+import io.github.enchf.aoc.result.RunReport;
 
-import static com.enchf.aoc.discovery.PuzzlePart.ONE;
-import static com.enchf.aoc.discovery.PuzzlePart.TWO;
 
 ProblemDiscovery discovery = ProblemDiscovery.builder()
         .packageName("com.example.aoc")
@@ -87,16 +84,14 @@ ProblemRunner runner = new ProblemRunner(discovery, new ClasspathInputLoader());
 RunPlan plan = RunPlan.builder()
         .includeEdition(EditionPlan.builder()
                 .year(2025)
-                .part(ONE)
-                .part(TWO)
-                .input(InputSelection.official())
-                .input(InputSelection.allSamples())
+                .allParts()
+                .allInputs()
                 .build())
         .includeProblem(ProblemPlan.builder()
                 .edition(2022)
                 .day(3)
-                .part(ONE)
-                .input(InputSelection.sample(1))
+                .allParts()
+                .allInputs()
                 .build())
         .excludeProblem(new ProblemId(2025, 7))
         .build();
@@ -104,7 +99,7 @@ RunPlan plan = RunPlan.builder()
 RunReport report = runner.run(plan);
 ```
 
-An edition plan applies to every discovered puzzle in that edition. A problem plan overrides the edition's settings for that puzzle; omitted settings inherit the edition's settings. Exclusions are applied last. When no part is specified, the runner selects all parts implemented by the solver. If no input is specified, it uses the official input.
+An edition plan applies to every discovered puzzle in that edition. `.allParts()` selects every part implemented by each solver; `.allInputs()` replaces earlier selections with the official input and every available sample. A problem plan overrides the edition's settings for that puzzle; omitted settings inherit the edition's settings. Exclusions are applied last. When no part is specified, the runner selects all parts implemented by the solver. If no input is specified, it uses the official input.
 
 ## Read results
 

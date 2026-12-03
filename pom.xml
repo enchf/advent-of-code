@@ -4,11 +4,26 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.enchf</groupId>
+    <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
     <version>0.1.0</version>
     <name>Advent of Code Runner</name>
     <description>Runner JVM for Advent of Code solutions.</description>
+    <url>https://github.com/enchf/advent-of-code</url>
+
+    <developers>
+        <developer>
+            <id>enchf</id>
+            <name>enchf</name>
+            <url>https://github.com/enchf</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/enchf/advent-of-code.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/enchf/advent-of-code.git</developerConnection>
+        <url>https://github.com/enchf/advent-of-code</url>
+    </scm>
 
     <licenses>
         <license>
@@ -25,6 +40,10 @@
         <classgraph.version>5.0.2</classgraph.version>
         <junit.version>5.13.4</junit.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
+        <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+        <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
+        <central.publishing.plugin.version>0.12.0</central.publishing.plugin.version>
     </properties>
 
     <dependencies>
@@ -49,6 +68,50 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>${maven.source.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals><goal>jar-no-fork</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven.javadoc.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals><goal>jar</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>${maven.gpg.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id>
+                        <phase>verify</phase>
+                        <goals><goal>sign</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>${central.publishing.plugin.version}</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                    <autoPublish>false</autoPublish>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
