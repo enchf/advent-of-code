@@ -105,6 +105,10 @@ public final class ProblemDiscovery {
             issues.add(issue(candidate, "Advent of Code solver must be a concrete class", null));
             return Optional.empty();
         }
+        if (annotation.edition() < 2015 || annotation.day() < 1 || annotation.day() > 25) {
+            issues.add(issue(candidate, "Advent of Code edition must be 2015 or later and day must be between 1 and 25", null));
+            return Optional.empty();
+        }
 
         Set<PuzzlePart> parts = EnumSet.noneOf(PuzzlePart.class);
         if (PartOneSolver.class.isAssignableFrom(candidate)) {

@@ -17,7 +17,7 @@ public final class ClassGraphDiscoveryStrategy implements DiscoveryStrategy {
     @Override
     public DiscoveryOutcome<Class<?>> findCandidates(Set<String> packages) {
         Optional.ofNullable(packages)
-                .filter(Predicate.not(List::isEmpty))
+                .filter(Predicate.not(Set::isEmpty))
                 .orElseThrow(() -> new IllegalArgumentException("At least one package must be provided for scanning"));
 
         String[] packageNames = packages.toArray(String[]::new);
