@@ -55,6 +55,11 @@ public final class ProblemPlan {
             return useAllParts(true).clearParts();
         }
 
+        /** Replaces previous input selections with only the official input. */
+        public ProblemPlanBuilder officialInput() {
+            return clearInputs().input(InputSelection.official());
+        }
+
         /** Replaces previous input selections with the official input and all samples. */
         public ProblemPlanBuilder allInputs() {
             return clearInputs()

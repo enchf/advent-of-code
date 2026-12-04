@@ -99,7 +99,7 @@ RunPlan plan = RunPlan.builder()
 RunReport report = runner.run(plan);
 ```
 
-An edition plan applies to every discovered puzzle in that edition. `.allParts()` selects every part implemented by each solver; `.allInputs()` replaces earlier selections with the official input and every available sample. A problem plan overrides the edition's settings for that puzzle; omitted settings inherit the edition's settings. Exclusions are applied last. When no part is specified, the runner selects all parts implemented by the solver. If no input is specified, it uses the official input.
+An edition plan applies to every discovered puzzle in that edition. `.allParts()` selects every part implemented by each solver; `.officialInput()` replaces earlier input selections with only the official input; `.allInputs()` replaces them with the official input and every available sample. A problem plan overrides the edition's settings for that puzzle; omitted settings inherit the edition's settings. Exclusions are applied last. When no part is specified, the runner selects all parts implemented by the solver. If no input is specified, it uses the official input.
 
 ## Read results
 

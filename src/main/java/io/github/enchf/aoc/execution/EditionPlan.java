@@ -49,6 +49,11 @@ public final class EditionPlan {
             return clearParts();
         }
 
+        /** Replaces previous input selections with only the official input. */
+        public EditionPlanBuilder officialInput() {
+            return clearInputs().input(InputSelection.official());
+        }
+
         /** Replaces previous input selections with the official input and all samples. */
         public EditionPlanBuilder allInputs() {
             return clearInputs()
