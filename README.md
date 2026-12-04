@@ -8,7 +8,7 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 <dependency>
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
-    <version>0.1.0</version> <!-- x-release-please-version -->
+    <version>0.2.0</version> <!-- x-release-please-version -->
 </dependency>
 ```
 
