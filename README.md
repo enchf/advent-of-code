@@ -138,6 +138,23 @@ mvn verify
 
 This runs the unit tests and checks for at least 80% line coverage. The JaCoCo report is written to `target/site/jacoco/index.html`.
 
+## Publish releases to Maven Central
+
+The project uses [Release Please](https://github.com/googleapis/release-please) to read Conventional Commit messages and prepare a release pull request. Commits such as `feat: add feature` request a minor release, `fix: correct behavior` requests a patch release, and `feat!: change public API` or a `BREAKING CHANGE:` footer requests a breaking release. Other commit types, such as `docs:` and `build:`, do not normally request a release. Release Please creates or updates a version and changelog pull request; merging it creates a GitHub release and tag. The same GitHub Actions run then signs and publishes the tagged version. The first run starts tracking commits after the release automation was added, so older commits are not released automatically.
+
+Before enabling releases, configure these repository settings:
+
+1. In the Central Portal, generate a user token for the verified `io.github.enchf` namespace.
+2. In GitHub, add these repository **Actions secrets** under **Settings → Secrets and variables → Actions**:
+   - `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD`: the two values from the Central user token.
+   - `MAVEN_GPG_PRIVATE_KEY`: the ASCII-armored private signing key.
+   - `MAVEN_GPG_PASSPHRASE`: that key's passphrase.
+3. Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** so Release Please can open its release PR.
+
+The workflow uses JDK 17, Maven's `central` server ID, and the GPG signing setup already declared in the POM. Central publication is automatic after the release PR is merged and the artifacts pass validation. Keep the token and private key only in GitHub secrets; never commit them.
+
+For local publishing, place the Central user-token values in `~/.m2/settings.xml` under a server with ID `central`, and make the signing key available to GPG. Then run `mvn deploy`. This command publishes artifacts, so use it only for a version that has not already been released.
+
 ## License
 
 This project is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
