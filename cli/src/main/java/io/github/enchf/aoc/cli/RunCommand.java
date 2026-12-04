@@ -1,0 +1,84 @@
+package io.github.enchf.aoc.cli;
+
+import io.github.enchf.aoc.discovery.PuzzlePart;
+import io.github.enchf.aoc.execution.EditionPlan;
+import io.github.enchf.aoc.execution.ProblemPlan;
+import io.github.enchf.aoc.execution.ProblemRunner;
+import io.github.enchf.aoc.execution.RunPlan;
+import io.github.enchf.aoc.input.ClasspathInputLoader;
+import io.github.enchf.aoc.input.InputSelection;
+import io.github.enchf.aoc.result.ExecutionStatus;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+import picocli.CommandLine.Spec;
+
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+
+@Command(name = "run", mixinStandardHelpOptions = true,
+        description = "Run a day or all discovered days in an edition.")
+final class RunCommand implements Callable<Integer> {
+    @ParentCommand
+    private AocCli cli;
+    @Spec
+    private CommandSpec spec;
+
+    @Parameters(index = "0", paramLabel = "YEAR", description = "Edition year.")
+    private int year;
+    @Parameters(index = "1", arity = "0..1", paramLabel = "DAY", description = "Puzzle day (1-25).")
+    private Integer day;
+    @Option(names = "--part", paramLabel = "1|2", description = "Run only the selected part.")
+    private Integer part;
+    @Option(names = "--sample", paramLabel = "N", description = "Use numbered sample N (1-99).")
+    private Integer sample;
+
+    private RunPlan plan() {
+        Set<PuzzlePart> parts = part == null ? Set.of() : switch (part) {
+            case 1 -> Set.of(PuzzlePart.ONE);
+            case 2 -> Set.of(PuzzlePart.TWO);
+            default -> throw new IllegalArgumentException("--part must be 1 or 2");
+        };
+        List<InputSelection> inputs = sample == null ? List.of() : List.of(InputSelection.sample(sample));
+        if (day == null) {
+            var edition = EditionPlan.builder().year(year).parts(parts).inputs(inputs).build();
+            return RunPlan.builder().includeEdition(edition).build();
+        }
+        var problem = ProblemPlan.builder().edition(year).day(day).parts(parts).inputs(inputs).build();
+        return RunPlan.builder().includeProblem(problem).build();
+    }
+
+    @Override
+    public Integer call() {
+        RunPlan plan;
+        try {
+            plan = plan();
+        } catch (IllegalArgumentException ex) {
+            throw new CommandLine.ParameterException(spec.commandLine(), ex.getMessage(), ex);
+        }
+        var runner = new ProblemRunner(cli.discovery(), new ClasspathInputLoader());
+        var report = runner.run(plan);
+        var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
+        AocCli.printDiscoveryIssues(report.discoveryReport(), err);
+        report.issues().forEach(issue -> err.printf("%s: %s%n", issue.target(), issue.message()));
+        boolean failed = !report.discoveryReport().issues().isEmpty() || !report.issues().isEmpty();
+        for (var result : report.results()) {
+            for (var partResult : result.parts()) {
+                String label = "%d/%02d %s part %d".formatted(result.problem().edition(),
+                        result.problem().day(), result.input().name(), partResult.part() == PuzzlePart.ONE ? 1 : 2);
+                if (partResult.status() == ExecutionStatus.SUCCEEDED) {
+                    out.printf("%s: %s (%d ms)%n", label, partResult.answer(), partResult.duration().toMillis());
+                } else {
+                    err.printf("%s: %s%n", label, partResult.error());
+                    failed = true;
+                }
+            }
+        }
+        return failed ? 1 : 0;
+    }
+}

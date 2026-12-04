@@ -12,7 +12,31 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 </dependency>
 ```
 
-After the library is published to Maven Central, consumers can add it directly without installing it locally. Until the first release is published, use `mvn install` for local development.
+After the library is published to Maven Central, consumers can add it directly without installing it locally. To use the version in your checkout locally, run `mvn -Dgpg.skip install` at the repository root.
+
+## Run from the command line
+
+In a Maven solutions project, use the CLI dependency to get both the Java API and the command-line entry point:
+
+```xml
+<dependency>
+    <groupId>io.github.enchf</groupId>
+    <artifactId>advent-of-code-cli</artifactId>
+    <version>0.2.0</version> <!-- x-release-please-version -->
+</dependency>
+```
+
+Copy the executable [aoc launcher](examples/aoc) next to your solutions project's `pom.xml`. It compiles your project and starts the CLI with its runtime classpath. Set the package containing your annotated solvers once in your shell or in the launcher:
+
+```sh
+export AOC_PACKAGE=com.example.aoc
+./aoc list
+./aoc run 2025 1 --sample 1
+./aoc run 2025 1 --part 2
+./aoc run 2025
+```
+
+Use `--package com.example.other` to override the configured package. The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
 
 ## Define a puzzle solver
 
@@ -133,10 +157,10 @@ For progress notifications during a run, pass a `RunListener` to `runner.run(pla
 - Maven 3.9 or later
 
 ```sh
-mvn verify
+mvn -Dgpg.skip verify
 ```
 
-This runs the unit tests and checks for at least 80% line coverage. The JaCoCo report is written to `target/site/jacoco/index.html`.
+This runs the unit tests and checks for at least 80% line coverage. Each module writes its JaCoCo report to `target/site/jacoco/index.html` inside its module directory.
 
 ## Publish releases to Maven Central
 

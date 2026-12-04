@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copy this launcher to the directory containing your solutions project's pom.xml.
+set -eu
+cd "$(dirname "$0")"
+maven=mvn
+if [ -x ./mvnw ]; then
+    maven=./mvnw
+fi
+
+"$maven" -q compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
+    -DincludeScope=runtime -Dmdep.outputFile=target/aoc-classpath.txt
+exec java -cp "target/classes:$(cat target/aoc-classpath.txt)" io.github.enchf.aoc.cli.AocCli "$@"
