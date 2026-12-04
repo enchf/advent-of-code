@@ -3,7 +3,11 @@
   "bootstrap-sha": "08c2b2ba13a9191ef5a4d00345381a71b9fb56df",
   "packages": {
     ".": {
-      "release-type": "java"
+      "release-type": "maven",
+      "skip-snapshot": true,
+      "extra-files": [
+        "README.md"
+      ]
     }
   }
 }
