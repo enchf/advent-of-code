@@ -2,6 +2,19 @@
 
 A JVM library for discovering and executing Advent of Code solutions written in Java, Kotlin, Scala, Groovy, Clojure, and other JVM languages.
 
+## Run the four-language example
+
+With JDK 17+ and Maven 3.9+, run the fictional 2099 edition from the repository root. The [examples project](examples/) uses project-local Maven settings to resolve the released CLI and compilers from Maven Central.
+
+```sh
+cd examples
+./aoc list
+./aoc run 2099 --sample 1
+./aoc run 2099 --sample 1 --language java,kotlin
+```
+
+Each solver sums the numbers in its sample. Days 1 through 4 each print `42`, in Java, Scala, Kotlin, and Groovy respectively. The filtered run prints the Java and Kotlin answers.
+
 ## Add the dependency
 
 ```xml
@@ -53,7 +66,7 @@ For Java, save this minimal `pom.xml` at the root of your solutions project. If 
 </project>
 ```
 
-For a project that compiles **Java, Kotlin, Scala, and Groovy** together, copy the [four-language Maven build](examples/solutions-pom.xml) as your `pom.xml`. It configures the compilers for `src/main/java`, `src/main/kotlin`, `src/main/scala`, and `src/main/groovy`.
+For a project that compiles **Java, Kotlin, Scala, and Groovy** together, copy the [four-language Maven build](examples/pom.xml) as your `pom.xml`. It configures the compilers for `src/main/java`, `src/main/kotlin`, `src/main/scala`, and `src/main/groovy`.
 
 With either build, copy the [aoc launcher](examples/aoc) beside the POM. Make it executable and set the solver package in a new project's `aoc.properties`:
 
