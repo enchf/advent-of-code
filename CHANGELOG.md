@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/enchf/advent-of-code/compare/v0.7.0...v0.7.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **examples:** make the four-language 2099 project runnable ([37b86d9](https://github.com/enchf/advent-of-code/commit/37b86d906acae69618c98dfd90c1eb04d3c38c3f))
+
 ## [0.7.0](https://github.com/enchf/advent-of-code/compare/v0.6.0...v0.7.0) (2026-12-05)
 
 
