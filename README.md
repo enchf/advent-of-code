@@ -8,7 +8,7 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 <dependency>
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
-    <version>0.6.0</version> <!-- x-release-please-version -->
+    <version>0.7.0</version> <!-- x-release-please-version -->
 </dependency>
 ```
 
@@ -38,7 +38,7 @@ For Java, save this minimal `pom.xml` at the root of your solutions project. If 
         <dependency>
             <groupId>io.github.enchf</groupId>
             <artifactId>advent-of-code-cli</artifactId>
-            <version>0.6.0</version> <!-- x-release-please-version -->
+            <version>0.7.0</version> <!-- x-release-please-version -->
         </dependency>
     </dependencies>
 

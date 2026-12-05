@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/enchf/advent-of-code/compare/v0.6.0...v0.7.0) (2026-12-05)
+
+
+### Features
+
+* add puzzle inputs and document CLI setup ([c7530ba](https://github.com/enchf/advent-of-code/commit/c7530ba77684cd2cce2689042a45c668f4ec0821))
+
 ## [0.6.0](https://github.com/enchf/advent-of-code/compare/v0.5.0...v0.6.0) (2026-12-05)
 
 
