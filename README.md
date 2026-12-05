@@ -30,11 +30,14 @@ Copy the executable [aoc launcher](examples/aoc) next to your solutions project'
 
 ```sh
 export AOC_PACKAGE=com.example.aoc
+./aoc new 2025 1 kotlin
 ./aoc list
 ./aoc run 2025 1 --sample 1
 ./aoc run 2025 1 --part 2
 ./aoc run 2025
 ```
+
+Run `new YEAR DAY LANGUAGE` from the root of your solutions project. Choose `java`, `scala`, `kotlin`, or `groovy` and configure your build to compile that language. The CLI includes the templates. It creates a part-one solver under `src/main/<language>` and prepares `input.txt` and `samples/01.txt` under `src/main/resources/aoc/<year>/day-<DD>/`. Existing inputs are preserved. Implement the solver and fill in the sample before running it.
 
 Use `--package com.example.other` to override the configured package. The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
 

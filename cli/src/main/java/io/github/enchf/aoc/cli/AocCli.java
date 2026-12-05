@@ -11,8 +11,8 @@ import picocli.CommandLine.Spec;
 import java.io.PrintWriter;
 
 /** Command-line entry point for a solutions project's runtime classpath. */
-@Command(name = "aoc", mixinStandardHelpOptions = true, subcommands = RunCommand.class,
-        description = "Discover and run Advent of Code solutions.")
+@Command(name = "aoc", mixinStandardHelpOptions = true, subcommands = {RunCommand.class, NewCommand.class},
+        description = "Create, discover and run Advent of Code solutions.")
 public final class AocCli {
     @Spec
     private CommandSpec spec;
@@ -28,11 +28,15 @@ public final class AocCli {
         System.exit(new CommandLine(new AocCli()).execute(args));
     }
 
-    ProblemDiscovery discovery() {
+    String solverPackage() {
         if (packageName == null || packageName.isBlank()) {
             throw new CommandLine.ParameterException(spec.commandLine(), "Set --package or AOC_PACKAGE.");
         }
-        return ProblemDiscovery.builder().packageName(packageName).build();
+        return packageName;
+    }
+
+    ProblemDiscovery discovery() {
+        return ProblemDiscovery.builder().packageName(solverPackage()).build();
     }
 
     @Command(name = "list", mixinStandardHelpOptions = true, description = "List discovered puzzle solvers.")
