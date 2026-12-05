@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/enchf/advent-of-code/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Features
+
+* select solver languages when running puzzles ([e2b5829](https://github.com/enchf/advent-of-code/commit/e2b5829413afb29e4d57053608f7cf78e0ee3500))
+
 ## [0.5.0](https://github.com/enchf/advent-of-code/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 
