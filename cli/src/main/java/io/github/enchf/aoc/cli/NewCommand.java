@@ -27,16 +27,16 @@ import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.nio.file.StandardOpenOption.WRITE;
 
 @Command(name = "new", mixinStandardHelpOptions = true,
-        description = "Crea la clase de una solución y sus archivos de entrada.")
+        description = "Create a solver class and its input files.")
 final class NewCommand implements Callable<Integer> {
     private final Path project;
     @ParentCommand private AocCli cli;
     @Spec private CommandSpec spec;
-    @Parameters(index = "0", paramLabel = "AÑO") private int year;
-    @Parameters(index = "1", paramLabel = "DÍA") private int day;
-    @Parameters(index = "2", paramLabel = "LENGUAJE", converter = SolverLanguageConverter.class, description = "java, scala, kotlin o groovy")
+    @Parameters(index = "0", paramLabel = "YEAR", description = "Edition year.") private int year;
+    @Parameters(index = "1", paramLabel = "DAY", description = "Puzzle day (1-25).") private int day;
+    @Parameters(index = "2", paramLabel = "LANGUAGE", converter = SolverLanguageConverter.class, description = "java, scala, kotlin, or groovy")
     private SolverLanguage language;
-    @Option(names = "--class", paramLabel = "NOMBRE", description = "Nombre simple de la clase (por defecto: DayDD).")
+    @Option(names = "--class", paramLabel = "NAME", description = "Simple class name (default: DayDD).")
     private String requestedClassName;
 
     private static final Map<SolverLanguage, Set<String>> RESERVED_NAMES = Map.of(
@@ -76,10 +76,10 @@ final class NewCommand implements Callable<Integer> {
         String padded = String.format(Locale.ROOT, "%02d", day);
         String className = requestedClassName == null ? "Day" + padded : requestedClassName;
         if (language == SolverLanguage.OTHER) {
-            throw new CommandLine.ParameterException(spec.commandLine(), "Elige java, scala, kotlin o groovy.");
+            throw new CommandLine.ParameterException(spec.commandLine(), "Choose java, scala, kotlin, or groovy.");
         }
         if (!acceptsClassName(className)) {
-            throw new CommandLine.ParameterException(spec.commandLine(), "Nombre de clase inválido: " + className);
+            throw new CommandLine.ParameterException(spec.commandLine(), "Invalid class name: " + className);
         }
         // Serialize generators for different languages targeting the same puzzle.
         try {
@@ -99,14 +99,14 @@ final class NewCommand implements Callable<Integer> {
         var discovery = AocCli.discovery(pkg).discover();
         for (var problem : discovery.problems()) {
             if (problem.edition() == year && problem.day() == day && problem.language() == language) {
-                throw new IOException("Ya existe una solución para " + year + "/" + padded
+                throw new IOException("A solver already exists for " + year + "/" + padded
                         + ": " + problem.solverClass().getName());
             }
         }
         for (SolverLanguage candidate : RESERVED_NAMES.keySet()) {
             Path existing = sourcePath(candidate, pkg, className);
             if (Files.exists(existing)) {
-                throw new IOException("Ya existe la clase " + existing + ". Elige otro nombre con --class u otro paquete con --package.");
+                throw new IOException("Class already exists at " + existing + ". Choose another name with --class or another package with --package.");
             }
         }
 
@@ -120,7 +120,7 @@ final class NewCommand implements Callable<Integer> {
         ensureInput(inputs.resolve("samples/01.txt"));
         Files.createDirectories(source.getParent());
         Files.writeString(source, contents, CREATE_NEW, WRITE);
-        spec.commandLine().getOut().printf("Clase: %s%nEntradas: %s%n", source, inputs);
+        spec.commandLine().getOut().printf("Class: %s%nInputs: %s%n", source, inputs);
     }
 
     private String template() throws IOException {
@@ -138,7 +138,7 @@ final class NewCommand implements Callable<Integer> {
             Files.createFile(file);
         } catch (FileAlreadyExistsException e) {
             if (!Files.isRegularFile(file)) {
-                throw new IOException("Se esperaba un archivo en " + file, e);
+                throw new IOException("Expected a regular file at " + file, e);
             }
         }
     }

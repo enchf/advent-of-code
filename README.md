@@ -14,35 +14,76 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 
 After the library is published to Maven Central, consumers can add it directly without installing it locally. To use the version in your checkout locally, run `mvn -Dgpg.skip install` at the repository root.
 
-## Run from the command line
+## Integrate the CLI into a solutions project
 
-In a Maven solutions project, use the CLI dependency to get both the Java API and the command-line entry point:
+The following setup uses JDK 17+ and Maven 3.9+. The CLI dependency supplies the solver API, templates, and the `io.github.enchf.aoc.cli.AocCli` entry point. The launcher adds your compiled solutions and resources to its classpath.
+
+### Set up Maven once
+
+For Java, save this minimal `pom.xml` at the root of your solutions project. If you already have a Maven build that compiles your solutions, add just the CLI dependency.
 
 ```xml
-<dependency>
-    <groupId>io.github.enchf</groupId>
-    <artifactId>advent-of-code-cli</artifactId>
-    <version>0.6.0</version> <!-- x-release-please-version -->
-</dependency>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>aoc-solutions</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.enchf</groupId>
+            <artifactId>advent-of-code-cli</artifactId>
+            <version>0.6.0</version> <!-- x-release-please-version -->
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
 ```
 
-Copy the executable [aoc launcher](examples/aoc) next to your solutions project's `pom.xml`. It compiles your project and starts the CLI with its runtime classpath. Create an `aoc.properties` file beside your solutions project’s `pom.xml` and choose the exact package for your solver classes:
+For a project that compiles **Java, Kotlin, Scala, and Groovy** together, copy the [four-language Maven build](examples/solutions-pom.xml) as your `pom.xml`. It configures the compilers for `src/main/java`, `src/main/kotlin`, `src/main/scala`, and `src/main/groovy`.
 
-```properties
-aoc.package=com.example.aoc
-```
-
-Then run:
+With either build, copy the [aoc launcher](examples/aoc) beside the POM. Make it executable and set the solver package in a new project's `aoc.properties`:
 
 ```sh
-./aoc new 2025 1 kotlin
-./aoc list
-./aoc run 2025 1 --sample 1
-./aoc run 2025 1 --part 2
-./aoc run 2025
+chmod +x aoc
+printf '%s\n' 'aoc.package=com.example.aoc' > aoc.properties
+./aoc --help
 ```
 
-Run `new YEAR DAY LANGUAGE` from the root of your solutions project. Choose `java`, `scala`, `kotlin`, or `groovy` and configure your build to compile that language. The CLI includes the templates. It creates a part-one solver under `src/main/<language>` and prepares `input.txt` and `samples/01.txt` under `src/main/resources/aoc/<year>/day-<DD>/`. Existing inputs are preserved. Implement the solver and fill in the sample before running it.
+### Create and run a first solution
+
+```sh
+./aoc new 2025 1 java --class CountLines
+```
+
+Open `src/main/java/com/example/aoc/CountLines.java` and replace the generated `solvePartOne` body with:
+
+```java
+return Long.toString(input.lines().count());
+```
+
+The generator has already created the resource directories. Write a two-line sample and run it:
+
+```sh
+printf 'alpha\nbeta\n' > src/main/resources/aoc/2025/day-01/samples/01.txt
+./aoc list
+./aoc run 2025 1 --sample 1
+```
+
+The result begins with `[java] 2025/01 sample-01 part 1: 2`. For the official input, fill `src/main/resources/aoc/2025/day-01/input.txt` and run `./aoc run 2025 1`. For the next puzzle, repeat `new` with its year, day, and language. The launcher recompiles your sources and copies input resources on each invocation.
 
 The package is required for `new`, `list`, and `run`. Precedence is `--package`, then `AOC_PACKAGE`, then `aoc.package` in the working directory's `aoc.properties`. The CLI can show `--help` before a package is configured.
 
@@ -102,6 +143,18 @@ public class Day01 implements PartOneSolver, PartTwoSolver {
 The runner discovers classes in the packages you configure. Solvers must be concrete public classes with a public no-argument constructor.
 
 ## Provide input resources
+
+The `input add` subcommand was added after 0.6.0. From the solutions project root, use `input add` with a year and day. The CLI creates missing directories, so you can add inputs before creating a solver or configuring its package.
+
+```sh
+./aoc input add 2026 1                              # create an empty official input
+./aoc input add 2026 1 --from ~/Downloads/day01.txt # fill it from a file
+./aoc input add 2026 1 --sample                     # create the first unused sample (01–99)
+./aoc input add 2026 1 --sample 1 --from - < example.txt
+./aoc run 2026 1 --sample 1
+```
+
+Use an explicit sample number to fill an empty file created by `new` or `input add`. Imports preserve the original bytes, including whitespace and line endings. If the destination already contains data, the command exits with an error and preserves its contents.
 
 Inputs belong to the consuming project. The classpath loader looks for:
 

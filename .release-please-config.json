@@ -6,7 +6,8 @@
       "release-type": "maven",
       "skip-snapshot": true,
       "extra-files": [
-        "README.md"
+        "README.md",
+        "examples/solutions-pom.xml"
       ]
     }
   }

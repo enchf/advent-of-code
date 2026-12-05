@@ -17,7 +17,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /** Command-line entry point for a solutions project's runtime classpath. */
-@Command(name = "aoc", mixinStandardHelpOptions = true, subcommands = {RunCommand.class, NewCommand.class},
+@Command(name = "aoc", mixinStandardHelpOptions = true, subcommands = {RunCommand.class, NewCommand.class, InputCommand.class},
         description = "Create, discover and run Advent of Code solutions.")
 public final class AocCli {
     private final Path configFile;
