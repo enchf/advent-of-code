@@ -29,10 +29,12 @@ import java.util.Set;
 public final class ProblemDiscovery {
     private final Set<String> packages;
     private final DiscoveryStrategy strategy;
+    private final Set<SolverLanguage> languages;
 
     /** Creates a configured discovery service. Use {@link #builder()} to configure it. */
     @Builder
     private ProblemDiscovery(@Singular("packageName") Set<String> packages,
+                             @Singular("language") Set<SolverLanguage> languages,
                              DiscoveryStrategy strategy) {
         Objects.requireNonNull(packages, "packages must not be null");
         if (packages.isEmpty()) {
@@ -47,24 +49,28 @@ public final class ProblemDiscovery {
             uniquePackages.add(packageName.trim());
         }
         this.packages = Collections.unmodifiableSet(uniquePackages);
+        this.languages = Set.copyOf(languages);
         this.strategy = strategy == null ? new ClassGraphDiscoveryStrategy() : strategy;
     }
 
     /**
      * Discovers and validates problems in the configured packages.
      *
-     * @return validated problems sorted by edition and day, plus non-fatal discovery issues
+     * @return validated problems sorted by edition, day and language, plus non-fatal discovery issues
      */
     public DiscoveryReport discover() {
-        DiscoveryOutcome<Class<?>> candidates = Objects.requireNonNull(
-                strategy.findCandidates(packages), "Discovery strategy must return an outcome");
+        var candidates = Objects.requireNonNull(
+                strategy.findSolverCandidates(packages, languages), "Discovery strategy must return an outcome");
         List<DiscoveryIssue> issues = new ArrayList<>(candidates.issues());
         Map<ProblemKey, List<ProblemDescriptor>> groupedProblems = new LinkedHashMap<>();
 
-        for (Class<?> candidate : candidates.items()) {
-            Optional<ProblemDescriptor> descriptor = describe(candidate, issues);
+        for (var candidate : candidates.items()) {
+            if (!languages.isEmpty() && !languages.contains(candidate.language())) {
+                continue;
+            }
+            Optional<ProblemDescriptor> descriptor = describe(candidate.type(), candidate.language(), issues);
             descriptor.ifPresent(problem -> {
-                ProblemKey key = new ProblemKey(problem.edition(), problem.day());
+                ProblemKey key = new ProblemKey(problem.edition(), problem.day(), problem.language());
                 groupedProblems.computeIfAbsent(key, ignored -> new ArrayList<>()).add(problem);
             });
         }
@@ -80,7 +86,7 @@ public final class ProblemDiscovery {
                 issues.add(new DiscoveryIssue(
                         classNames,
                         "Multiple solver classes are defined for edition "
-                                + key.edition() + ", day " + key.day(),
+                                + key.edition() + ", day " + key.day() + " [" + key.language().displayName() + "]",
                         null));
             } else {
                 problems.add(samePuzzle.get(0));
@@ -88,12 +94,14 @@ public final class ProblemDiscovery {
         }
 
         problems.sort(Comparator.comparingInt(ProblemDescriptor::edition)
-                .thenComparingInt(ProblemDescriptor::day));
+                .thenComparingInt(ProblemDescriptor::day)
+                .thenComparing(problem -> problem.language().displayName()));
         return new DiscoveryReport(problems, issues);
     }
 
     private static Optional<ProblemDescriptor> describe(
             Class<?> candidate,
+            SolverLanguage language,
             List<DiscoveryIssue> issues
     ) {
         AdventProblem annotation = candidate.getAnnotation(AdventProblem.class);
@@ -130,7 +138,7 @@ public final class ProblemDiscovery {
             return Optional.empty();
         }
 
-        return Optional.of(new ProblemDescriptor(annotation.edition(), annotation.day(), candidate, parts));
+        return Optional.of(new ProblemDescriptor(annotation.edition(), annotation.day(), candidate, parts, language));
     }
 
     private static Optional<DiscoveryIssue> publicNoArgsConstructorIssue(Class<?> candidate) {
@@ -153,5 +161,5 @@ public final class ProblemDiscovery {
         return new DiscoveryIssue(List.of(candidate.getName()), message, cause);
     }
 
-    private record ProblemKey(int edition, int day) { }
+    private record ProblemKey(int edition, int day, SolverLanguage language) { }
 }

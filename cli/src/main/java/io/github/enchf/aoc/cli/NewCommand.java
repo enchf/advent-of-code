@@ -1,5 +1,6 @@
 package io.github.enchf.aoc.cli;
 
+import io.github.enchf.aoc.discovery.SolverLanguage;
 import io.github.enchf.aoc.execution.ProblemId;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -17,6 +18,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
@@ -32,47 +34,27 @@ final class NewCommand implements Callable<Integer> {
     @Spec private CommandSpec spec;
     @Parameters(index = "0", paramLabel = "AÑO") private int year;
     @Parameters(index = "1", paramLabel = "DÍA") private int day;
-    @Parameters(index = "2", paramLabel = "LENGUAJE", converter = LanguageConverter.class, description = "java, scala, kotlin o groovy")
-    private Language language;
+    @Parameters(index = "2", paramLabel = "LENGUAJE", converter = SolverLanguageConverter.class, description = "java, scala, kotlin o groovy")
+    private SolverLanguage language;
     @Option(names = "--class", paramLabel = "NOMBRE", description = "Nombre simple de la clase (por defecto: DayDD).")
     private String requestedClassName;
 
-    private enum Language {
-        JAVA("java", "var", "yield", "record", "sealed", "permits"),
-        SCALA("scala", "def", "val", "var", "trait", "object", "type", "match", "with", "forSome",
-                "then", "implicit", "lazy", "override", "extends", "given", "export", "yield"),
-        KOTLIN("kt", "as", "fun", "in", "is", "object", "typealias", "val", "var", "when", "typeof"),
-        GROOVY("groovy", "as", "def", "in", "trait", "var", "record", "sealed", "permits");
+    private static final Map<SolverLanguage, Set<String>> RESERVED_NAMES = Map.of(
+            SolverLanguage.JAVA, Set.of("var", "yield", "record", "sealed", "permits"),
+            SolverLanguage.SCALA, Set.of("def", "val", "var", "trait", "object", "type", "match", "with", "forSome",
+                    "then", "implicit", "lazy", "override", "extends", "given", "export", "yield"),
+            SolverLanguage.KOTLIN, Set.of("as", "fun", "in", "is", "object", "typealias", "val", "var", "when", "typeof"),
+            SolverLanguage.GROOVY, Set.of("as", "def", "in", "trait", "var", "record", "sealed", "permits"));
 
-        final String extension;
-
-        private final Set<String> reservedNames;
-
-        Language(String extension, String... reservedNames) {
-            this.reservedNames = Set.of(reservedNames);
-            this.extension = extension;
-        }
-
-        boolean acceptsClassName(String name) {
-            return SourceVersion.isIdentifier(name) && !SourceVersion.isKeyword(name)
-                    && name.codePoints().noneMatch(Character::isIdentifierIgnorable)
-                    && !reservedNames.contains(name) && (this != KOTLIN || !name.contains("$"));
-        }
-
-        Path sourcePath(String pkg, String className) {
-            return Path.of("src/main", name().toLowerCase(Locale.ROOT), pkg.replace('.', '/'),
-                    className + "." + extension);
-        }
+    private boolean acceptsClassName(String name) {
+        return SourceVersion.isIdentifier(name) && !SourceVersion.isKeyword(name)
+                && name.codePoints().noneMatch(Character::isIdentifierIgnorable)
+                && !RESERVED_NAMES.get(language).contains(name) && (language != SolverLanguage.KOTLIN || !name.contains("$"));
     }
 
-    private static final class LanguageConverter implements CommandLine.ITypeConverter<Language> {
-        public Language convert(String value) {
-            try {
-                return Language.valueOf(value.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                throw new CommandLine.TypeConversionException("Expected java, scala, kotlin or groovy: " + value);
-            }
-        }
+    private Path sourcePath(SolverLanguage sourceLanguage, String pkg, String className) {
+        return project.resolve(Path.of("src/main", sourceLanguage.displayName(), pkg.replace('.', '/'),
+                className + "." + sourceLanguage.extension()));
     }
 
     NewCommand() {
@@ -93,7 +75,10 @@ final class NewCommand implements Callable<Integer> {
         String pkg = cli.solverPackage();
         String padded = String.format(Locale.ROOT, "%02d", day);
         String className = requestedClassName == null ? "Day" + padded : requestedClassName;
-        if (!language.acceptsClassName(className)) {
+        if (language == SolverLanguage.OTHER) {
+            throw new CommandLine.ParameterException(spec.commandLine(), "Elige java, scala, kotlin o groovy.");
+        }
+        if (!acceptsClassName(className)) {
             throw new CommandLine.ParameterException(spec.commandLine(), "Nombre de clase inválido: " + className);
         }
         // Serialize generators for different languages targeting the same puzzle.
@@ -113,19 +98,19 @@ final class NewCommand implements Callable<Integer> {
     private void generate(String pkg, String padded, String className) throws IOException {
         var discovery = AocCli.discovery(pkg).discover();
         for (var problem : discovery.problems()) {
-            if (problem.edition() == year && problem.day() == day) {
+            if (problem.edition() == year && problem.day() == day && problem.language() == language) {
                 throw new IOException("Ya existe una solución para " + year + "/" + padded
                         + ": " + problem.solverClass().getName());
             }
         }
-        for (Language candidate : Language.values()) {
-            Path existing = project.resolve(candidate.sourcePath(pkg, className));
+        for (SolverLanguage candidate : RESERVED_NAMES.keySet()) {
+            Path existing = sourcePath(candidate, pkg, className);
             if (Files.exists(existing)) {
                 throw new IOException("Ya existe la clase " + existing + ". Elige otro nombre con --class u otro paquete con --package.");
             }
         }
 
-        Path source = project.resolve(language.sourcePath(pkg, className));
+        Path source = sourcePath(language, pkg, className);
         String contents = template()
                 .replace("{{package}}", pkg).replace("{{class}}", className)
                 .replace("{{year}}", Integer.toString(year)).replace("{{day}}", Integer.toString(day));
@@ -139,7 +124,7 @@ final class NewCommand implements Callable<Integer> {
     }
 
     private String template() throws IOException {
-        String name = "templates/Day." + language.extension + ".tpl";
+        String name = "templates/Day." + language.extension() + ".tpl";
         try (var stream = NewCommand.class.getResourceAsStream(name)) {
             if (stream == null) {
                 throw new IOException("Missing CLI template: " + name);

@@ -92,7 +92,7 @@ public final class ProblemRunner {
                     throw new InputLoadException("Input loader returned no inputs for " + selection.description());
                 }
             } catch (InputLoadException exception) {
-                issues.add(new RunIssue(request.problem().edition() + "/"
+                issues.add(new RunIssue("[" + request.problem().language().displayName() + "] " + request.problem().edition() + "/"
                         + String.format(java.util.Locale.ROOT, "%02d", request.problem().day()) + " " + selection.description(),
                         exception.getMessage(), exception));
                 continue;

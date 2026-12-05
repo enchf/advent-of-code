@@ -77,6 +77,14 @@ class NewCommandTest {
     }
 
     @Test
+    void addsAnotherLanguageForAnAlreadyDiscoveredPuzzle() {
+        assertEquals(0, execute("new", "2025", "1", "kotlin", "--class", "KotlinDay",
+                "--package", "example.puzzles"));
+        assertTrue(Files.isRegularFile(project.resolve("src/main/kotlin/example/puzzles/KotlinDay.kt")));
+        assertEquals(2, execute("new", "2025", "2", "other", "--package", "example.puzzles"));
+    }
+
+    @Test
     void rejectsExistingClasspathSolverAndInvalidArguments() {
         assertEquals(1, execute("new", "2025", "1", "java", "--package", "example.puzzles"));
         assertEquals(2, execute("new", "2026", "26", "java", "--package", "demo"));

@@ -57,6 +57,21 @@ With the configuration above, both classes go in `src/main/java/com/example/aoc/
 
 The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
 
+### Run the same puzzle in several languages
+
+Give each implementation its own JVM class name in the package. The implementations share the same input files. For example, create two solvers for the same day, implement their methods, then select which to run:
+
+```sh
+./aoc new 2026 1 java   --class JavaDay01
+./aoc new 2026 1 kotlin --class KotlinDay01
+
+./aoc run 2026 1 --sample 1                         # both implementations
+./aoc run 2026 1 --language kotlin --part 1          # Kotlin only
+./aoc run 2026 --language java,kotlin                # filter the whole edition
+```
+
+`--language` accepts comma-separated values or repeated options. Each answer and solver failure includes its language, such as `[kotlin]`. Discovery reads the source filename recorded by the JVM compiler, including for solvers in dependency JARs. The four recognized languages are Java, Kotlin, Scala, and Groovy. Other source extensions and classes compiled without source filename metadata are grouped under `other` and included in an unfiltered run. Two solvers for the same edition, day, and language produce a discovery error.
+
 ## Define a puzzle solver
 
 A solver class uses `@AdventProblem` to identify its edition and day. Implement one or both part interfaces:

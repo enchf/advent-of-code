@@ -72,6 +72,17 @@ class AocCliTest {
     }
 
     @Test
+    void filtersLanguagesBeforeRunningAndLabelsEachAnswer() {
+        assertEquals(0, execute("run", "2025", "1", "--package", "example.puzzles",
+                "--part", "1", "--sample", "1", "--language", "Kotlin,JAVA"));
+        assertTrue(out.toString().contains("[java] 2025/01 sample-01 part 1: one-example"));
+        out.getBuffer().setLength(0);
+        assertEquals(1, execute("run", "2025", "--language", "scala", "--package", "example.puzzles"));
+        assertEquals("", out.toString());
+        assertEquals(2, execute("run", "2025", "--language", "python", "--package", "example.puzzles"));
+    }
+
+    @Test
     void helpWorksWithoutAProjectPackage() {
         assertEquals(0, execute("run", "--help"));
         assertTrue(out.toString().contains("--sample"));

@@ -1,6 +1,8 @@
 package io.github.enchf.aoc.cli;
 
+import io.github.enchf.aoc.discovery.ProblemDiscovery;
 import io.github.enchf.aoc.discovery.PuzzlePart;
+import io.github.enchf.aoc.discovery.SolverLanguage;
 import io.github.enchf.aoc.execution.EditionPlan;
 import io.github.enchf.aoc.execution.ProblemPlan;
 import io.github.enchf.aoc.execution.ProblemRunner;
@@ -37,6 +39,10 @@ final class RunCommand implements Callable<Integer> {
     @Option(names = "--sample", paramLabel = "N", description = "Use numbered sample N (1-99).")
     private Integer sample;
 
+    @Option(names = "--language", paramLabel = "LANG", split = ",", converter = SolverLanguageConverter.class,
+            description = "Run only these languages: java, kotlin, scala, groovy, other. Repeat or separate with commas.")
+    private Set<SolverLanguage> languages = Set.of();
+
     private RunPlan plan() {
         Set<PuzzlePart> parts = part == null ? Set.of() : switch (part) {
             case 1 -> Set.of(PuzzlePart.ONE);
@@ -60,7 +66,8 @@ final class RunCommand implements Callable<Integer> {
         } catch (IllegalArgumentException ex) {
             throw new CommandLine.ParameterException(spec.commandLine(), ex.getMessage(), ex);
         }
-        var runner = new ProblemRunner(AocCli.discovery(cli.solverPackage()), new ClasspathInputLoader());
+        var discovery = ProblemDiscovery.builder().packageName(cli.solverPackage()).languages(languages).build();
+        var runner = new ProblemRunner(discovery, new ClasspathInputLoader());
         var report = runner.run(plan);
         var out = spec.commandLine().getOut();
         var err = spec.commandLine().getErr();
@@ -69,8 +76,9 @@ final class RunCommand implements Callable<Integer> {
         boolean failed = !report.discoveryReport().issues().isEmpty() || !report.issues().isEmpty();
         for (var result : report.results()) {
             for (var partResult : result.parts()) {
-                String label = "%d/%02d %s part %d".formatted(result.problem().edition(),
-                        result.problem().day(), result.input().name(), partResult.part() == PuzzlePart.ONE ? 1 : 2);
+                String label = "[%s] %d/%02d %s part %d".formatted(
+                        result.problem().language().displayName(), result.problem().edition(), result.problem().day(),
+                        result.input().name(), partResult.part() == PuzzlePart.ONE ? 1 : 2);
                 if (partResult.status() == ExecutionStatus.SUCCEEDED) {
                     out.printf("%s: %s (%d ms)%n", label, partResult.answer(), partResult.duration().toMillis());
                 } else {

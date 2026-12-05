@@ -87,7 +87,8 @@ public final class AocCli {
         DiscoveryReport report = discovery(pkg).discover();
         PrintWriter out = spec.commandLine().getOut();
         for (var solver : report.problems()) {
-            out.printf("%d/%02d  %s%n", solver.edition(), solver.day(), solver.solverClass().getName());
+            out.printf("%d/%02d  [%s] %s%n", solver.edition(), solver.day(),
+                    solver.language().displayName(), solver.solverClass().getName());
         }
         if (report.problems().isEmpty()) {
             out.printf("No solvers found in %s.%n", pkg);

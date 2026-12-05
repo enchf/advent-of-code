@@ -56,6 +56,40 @@ class ProblemDiscoveryTest {
         assertTrue(outcome.issues().isEmpty());
     }
 
+    @Test
+    void keepsImplementationsForDifferentLanguagesAndRejectsOnlySameLanguageDuplicates() {
+        var java = new DiscoveryStrategy.Candidate(DuplicateOne.class, SolverLanguage.JAVA);
+        var kotlin = new DiscoveryStrategy.Candidate(DuplicateTwo.class, SolverLanguage.KOTLIN);
+        var anotherJava = new DiscoveryStrategy.Candidate(DuplicateThree.class, SolverLanguage.JAVA);
+        var both = implementations(List.of(kotlin, java), Set.of()).discover();
+        assertTrue(both.issues().isEmpty());
+        assertEquals(List.of(SolverLanguage.JAVA, SolverLanguage.KOTLIN),
+                both.problems().stream().map(ProblemDescriptor::language).toList());
+
+        var candidates = List.of(java, kotlin, anotherJava);
+        var all = implementations(candidates, Set.of()).discover();
+        assertEquals(List.of(kotlin.type()), all.problems().stream().map(ProblemDescriptor::solverClass).toList());
+        assertEquals(1, all.issues().size());
+        assertTrue(all.issues().get(0).message().contains("[java]"));
+        var selected = implementations(candidates, Set.of(SolverLanguage.KOTLIN)).discover();
+        assertEquals(all.problems(), selected.problems());
+        assertTrue(selected.issues().isEmpty());
+    }
+
+    private static ProblemDiscovery implementations(List<DiscoveryStrategy.Candidate> candidates,
+                                                   Set<SolverLanguage> languages) {
+        var strategy = new DiscoveryStrategy() {
+            public DiscoveryOutcome<Class<?>> findCandidates(Set<String> packages) {
+                return new DiscoveryOutcome<>(candidates.stream().map(Candidate::type).toList(), List.of());
+            }
+
+            public DiscoveryOutcome<Candidate> findSolverCandidates(Set<String> packages, Set<SolverLanguage> filter) {
+                return new DiscoveryOutcome<>(candidates, List.of());
+            }
+        };
+        return ProblemDiscovery.builder().packageName("example").strategy(strategy).languages(languages).build();
+    }
+
     private static ProblemDiscovery discovery(Class<?>... classes) {
         return ProblemDiscovery.builder()
                 .packageName("io.github.enchf.aoc.discovery")
@@ -100,6 +134,11 @@ class ProblemDiscoveryTest {
     @AdventProblem(edition = 2014, day = 1)
     public static class InvalidEdition implements PartOneSolver {
         public InvalidEdition() { }
+        public String solvePartOne(String input) { return input; }
+    }
+
+    @AdventProblem(edition = 2024, day = 9)
+    public static class DuplicateThree implements PartOneSolver {
         public String solvePartOne(String input) { return input; }
     }
 
