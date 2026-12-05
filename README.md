@@ -8,7 +8,7 @@ A JVM library for discovering and executing Advent of Code solutions written in 
 <dependency>
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
-    <version>0.3.0</version> <!-- x-release-please-version -->
+    <version>0.4.0</version> <!-- x-release-please-version -->
 </dependency>
 ```
 
@@ -22,7 +22,7 @@ In a Maven solutions project, use the CLI dependency to get both the Java API an
 <dependency>
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code-cli</artifactId>
-    <version>0.3.0</version> <!-- x-release-please-version -->
+    <version>0.4.0</version> <!-- x-release-please-version -->
 </dependency>
 ```
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/enchf/advent-of-code/compare/v0.3.0...v0.4.0) (2026-12-05)
+
+
+### Features
+
+* generate solution skeletons with the new CLI command ([0c6695c](https://github.com/enchf/advent-of-code/commit/0c6695cc617e289b265fa372670bd9f8f1845f49))
+
 ## [0.3.0](https://github.com/enchf/advent-of-code/compare/v0.2.0...v0.3.0) (2026-12-04)
 
 
