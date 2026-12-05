@@ -60,7 +60,7 @@ final class RunCommand implements Callable<Integer> {
         } catch (IllegalArgumentException ex) {
             throw new CommandLine.ParameterException(spec.commandLine(), ex.getMessage(), ex);
         }
-        var runner = new ProblemRunner(cli.discovery(), new ClasspathInputLoader());
+        var runner = new ProblemRunner(AocCli.discovery(cli.solverPackage()), new ClasspathInputLoader());
         var report = runner.run(plan);
         var out = spec.commandLine().getOut();
         var err = spec.commandLine().getErr();

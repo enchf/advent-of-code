@@ -4,6 +4,7 @@ import io.github.enchf.aoc.execution.ProblemId;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Spec;
@@ -16,6 +17,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 import static java.nio.file.StandardOpenOption.CREATE;
@@ -32,14 +34,29 @@ final class NewCommand implements Callable<Integer> {
     @Parameters(index = "1", paramLabel = "DÍA") private int day;
     @Parameters(index = "2", paramLabel = "LENGUAJE", converter = LanguageConverter.class, description = "java, scala, kotlin o groovy")
     private Language language;
+    @Option(names = "--class", paramLabel = "NOMBRE", description = "Nombre simple de la clase (por defecto: DayDD).")
+    private String requestedClassName;
 
     private enum Language {
-        JAVA("java"), SCALA("scala"), KOTLIN("kt"), GROOVY("groovy");
+        JAVA("java", "var", "yield", "record", "sealed", "permits"),
+        SCALA("scala", "def", "val", "var", "trait", "object", "type", "match", "with", "forSome",
+                "then", "implicit", "lazy", "override", "extends", "given", "export", "yield"),
+        KOTLIN("kt", "as", "fun", "in", "is", "object", "typealias", "val", "var", "when", "typeof"),
+        GROOVY("groovy", "as", "def", "in", "trait", "var", "record", "sealed", "permits");
 
         final String extension;
 
-        Language(String extension) {
+        private final Set<String> reservedNames;
+
+        Language(String extension, String... reservedNames) {
+            this.reservedNames = Set.of(reservedNames);
             this.extension = extension;
+        }
+
+        boolean acceptsClassName(String name) {
+            return SourceVersion.isIdentifier(name) && !SourceVersion.isKeyword(name)
+                    && name.codePoints().noneMatch(Character::isIdentifierIgnorable)
+                    && !reservedNames.contains(name) && (this != KOTLIN || !name.contains("$"));
         }
 
         Path sourcePath(String pkg, String className) {
@@ -73,16 +90,18 @@ final class NewCommand implements Callable<Integer> {
         } catch (IllegalArgumentException e) {
             throw new CommandLine.ParameterException(spec.commandLine(), e.getMessage());
         }
-        String base = cli.solverPackage();
-        if (!SourceVersion.isName(base)) {
-            throw new CommandLine.ParameterException(spec.commandLine(), "Indica un paquete JVM válido.");
+        String pkg = cli.solverPackage();
+        String padded = String.format(Locale.ROOT, "%02d", day);
+        String className = requestedClassName == null ? "Day" + padded : requestedClassName;
+        if (!language.acceptsClassName(className)) {
+            throw new CommandLine.ParameterException(spec.commandLine(), "Nombre de clase inválido: " + className);
         }
         // Serialize generators for different languages targeting the same puzzle.
         try {
             Path target = Files.createDirectories(project.resolve("target"));
             try (var channel = FileChannel.open(target.resolve("aoc-new.lock"), CREATE, WRITE);
                  var lock = channel.lock()) {
-                generate(base);
+                generate(pkg, padded, className);
             }
             return 0;
         } catch (IOException e) {
@@ -91,11 +110,8 @@ final class NewCommand implements Callable<Integer> {
         }
     }
 
-    private void generate(String base) throws IOException {
-        String padded = String.format(Locale.ROOT, "%02d", day);
-        String pkg = base + ".y" + year;
-        String className = "Day" + padded;
-        var discovery = cli.discovery().discover();
+    private void generate(String pkg, String padded, String className) throws IOException {
+        var discovery = AocCli.discovery(pkg).discover();
         for (var problem : discovery.problems()) {
             if (problem.edition() == year && problem.day() == day) {
                 throw new IOException("Ya existe una solución para " + year + "/" + padded
@@ -105,7 +121,7 @@ final class NewCommand implements Callable<Integer> {
         for (Language candidate : Language.values()) {
             Path existing = project.resolve(candidate.sourcePath(pkg, className));
             if (Files.exists(existing)) {
-                throw new IOException("Ya existe la clase " + existing);
+                throw new IOException("Ya existe la clase " + existing + ". Elige otro nombre con --class u otro paquete con --package.");
             }
         }
 

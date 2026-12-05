@@ -26,10 +26,15 @@ In a Maven solutions project, use the CLI dependency to get both the Java API an
 </dependency>
 ```
 
-Copy the executable [aoc launcher](examples/aoc) next to your solutions project's `pom.xml`. It compiles your project and starts the CLI with its runtime classpath. Set the package containing your annotated solvers once in your shell or in the launcher:
+Copy the executable [aoc launcher](examples/aoc) next to your solutions project's `pom.xml`. It compiles your project and starts the CLI with its runtime classpath. Create an `aoc.properties` file beside your solutions project’s `pom.xml` and choose the exact package for your solver classes:
+
+```properties
+aoc.package=com.example.aoc
+```
+
+Then run:
 
 ```sh
-export AOC_PACKAGE=com.example.aoc
 ./aoc new 2025 1 kotlin
 ./aoc list
 ./aoc run 2025 1 --sample 1
@@ -39,7 +44,18 @@ export AOC_PACKAGE=com.example.aoc
 
 Run `new YEAR DAY LANGUAGE` from the root of your solutions project. Choose `java`, `scala`, `kotlin`, or `groovy` and configure your build to compile that language. The CLI includes the templates. It creates a part-one solver under `src/main/<language>` and prepares `input.txt` and `samples/01.txt` under `src/main/resources/aoc/<year>/day-<DD>/`. Existing inputs are preserved. Implement the solver and fill in the sample before running it.
 
-Use `--package com.example.other` to override the configured package. The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
+The package is required for `new`, `list`, and `run`. Precedence is `--package`, then `AOC_PACKAGE`, then `aoc.package` in the working directory's `aoc.properties`. The CLI can show `--help` before a package is configured.
+
+`new` writes directly to the selected package. The class name defaults to `DayDD`. Use `--class` to keep distinct solutions for the same day across editions in one package:
+
+```sh
+./aoc new 2022 1 java --class CalorieCounting
+./aoc new 2023 1 java --class Trebuchet
+```
+
+With the configuration above, both classes go in `src/main/java/com/example/aoc/`. The generated `@AdventProblem` annotation sets each solver's edition and day. Inputs remain in their edition and day directories. Discovery includes existing classes in subpackages.
+
+The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
 
 ## Define a puzzle solver
 

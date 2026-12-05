@@ -8,17 +8,36 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
+import javax.lang.model.SourceVersion;
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.Properties;
 
 /** Command-line entry point for a solutions project's runtime classpath. */
 @Command(name = "aoc", mixinStandardHelpOptions = true, subcommands = {RunCommand.class, NewCommand.class},
         description = "Create, discover and run Advent of Code solutions.")
 public final class AocCli {
+    private final Path configFile;
+    private final String environmentPackage;
+
+    /** Creates the CLI for the current project and environment. */
+    public AocCli() {
+        this(Path.of("aoc.properties"), System.getenv("AOC_PACKAGE"));
+    }
+
+    AocCli(Path configFile, String environmentPackage) {
+        this.configFile = configFile;
+        this.environmentPackage = environmentPackage;
+    }
+
     @Spec
     private CommandSpec spec;
 
     @Option(names = "--package", scope = CommandLine.ScopeType.INHERIT, paramLabel = "PACKAGE",
-            defaultValue = "${env:AOC_PACKAGE}", description = "Solver package (defaults to AOC_PACKAGE).")
+            description = "Solver package (overrides AOC_PACKAGE and aoc.package in aoc.properties).")
     private String packageName;
 
     /** Runs the command and returns its exit code to the shell.
@@ -29,25 +48,49 @@ public final class AocCli {
     }
 
     String solverPackage() {
-        if (packageName == null || packageName.isBlank()) {
-            throw new CommandLine.ParameterException(spec.commandLine(), "Set --package or AOC_PACKAGE.");
+        String value = packageName;
+        if (value == null) {
+            value = environmentPackage == null || environmentPackage.isBlank()
+                    ? projectPackage() : environmentPackage;
         }
-        return packageName;
+        if (value == null || value.isBlank()) {
+            throw new CommandLine.ParameterException(spec.commandLine(),
+                    "Set --package, AOC_PACKAGE or aoc.package in aoc.properties.");
+        }
+        String pkg = value.strip();
+        if (!SourceVersion.isName(pkg)) {
+            throw new CommandLine.ParameterException(spec.commandLine(), "Invalid JVM package: " + pkg);
+        }
+        return pkg;
     }
 
-    ProblemDiscovery discovery() {
-        return ProblemDiscovery.builder().packageName(solverPackage()).build();
+    private String projectPackage() {
+        var properties = new Properties();
+        try (var reader = Files.newBufferedReader(configFile)) {
+            properties.load(reader);
+            return properties.getProperty("aoc.package");
+        } catch (NoSuchFileException e) {
+            return null;
+        } catch (IOException | IllegalArgumentException e) {
+            throw new CommandLine.ParameterException(spec.commandLine(),
+                    "Could not read " + configFile + ": " + e.getMessage(), e);
+        }
+    }
+
+    static ProblemDiscovery discovery(String pkg) {
+        return ProblemDiscovery.builder().packageName(pkg).build();
     }
 
     @Command(name = "list", mixinStandardHelpOptions = true, description = "List discovered puzzle solvers.")
     int list() {
-        DiscoveryReport report = discovery().discover();
+        String pkg = solverPackage();
+        DiscoveryReport report = discovery(pkg).discover();
         PrintWriter out = spec.commandLine().getOut();
         for (var solver : report.problems()) {
             out.printf("%d/%02d  %s%n", solver.edition(), solver.day(), solver.solverClass().getName());
         }
         if (report.problems().isEmpty()) {
-            out.printf("No solvers found in %s.%n", packageName);
+            out.printf("No solvers found in %s.%n", pkg);
         }
         printDiscoveryIssues(report, spec.commandLine().getErr());
         return report.issues().isEmpty() ? 0 : 1;
