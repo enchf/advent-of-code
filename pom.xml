@@ -4,7 +4,7 @@
 
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code-parent</artifactId>
-    <version>0.5.0</version>
+    <version>0.6.0</version>
     <packaging>pom</packaging>
     <modules>
         <module>core</module>
