@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/enchf/advent-of-code/compare/v0.4.0...v0.5.0) (2026-12-05)
+
+
+### Features
+
+* configure the solver package and customize generated class names ([5e228e2](https://github.com/enchf/advent-of-code/commit/5e228e295c4d07b0bb6c1ab2dceaddc9c1a2e2b0))
+
 ## [0.4.0](https://github.com/enchf/advent-of-code/compare/v0.3.0...v0.4.0) (2026-12-05)
 
 
