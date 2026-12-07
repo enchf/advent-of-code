@@ -42,6 +42,18 @@ class NewCommandTest {
     }
 
     @Test
+    void createsOneDescriptionAndPreservesItAcrossLanguages() throws Exception {
+        assertEquals(0, execute("--package", "demo", "new", "2026", "1", "kotlin"));
+        Path description = project.resolve("src/main/resources/aoc/2026/day-01/description.md");
+        assertTrue(Files.isRegularFile(description));
+        assertEquals("", Files.readString(description));
+        String markdown = "# Día uno\r\n\r\n  * αβ";
+        Files.writeString(description, markdown);
+        assertEquals(0, execute("--package", "demo", "new", "2026", "1", "java", "--class", "JavaDay"));
+        assertEquals(markdown, Files.readString(description));
+    }
+
+    @Test
     void keepsExistingInputsAndPreventsDuplicateSourcesAcrossLanguages() throws Exception {
         Path inputs = project.resolve("src/main/resources/aoc/2026/day-01");
         Files.createDirectories(inputs.resolve("samples"));

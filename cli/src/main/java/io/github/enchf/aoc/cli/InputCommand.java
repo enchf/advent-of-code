@@ -64,7 +64,7 @@ final class InputCommand {
                 throw new CommandLine.ParameterException(spec.commandLine(), e.getMessage());
             }
 
-            Path directory = input.project.resolve(String.format(Locale.ROOT, "src/main/resources/aoc/%d/day-%02d", year, day));
+            Path directory = input.project.resolve(PuzzleFiles.dayDirectory(year, day));
             try {
                 // Coordinate with new, which can create empty inputs for this same puzzle.
                 Path lockFile = Files.createDirectories(input.project.resolve("target")).resolve("aoc-new.lock");

@@ -111,6 +111,20 @@ With the configuration above, both classes go in `src/main/java/com/example/aoc/
 
 The same commands work in an IDE by running `io.github.enchf.aoc.cli.AocCli` with your solutions module's classpath. Run `./aoc run --help` for the options. By default the runner uses official input and runs every implemented part. The CLI returns 0 on success, 1 for discovery or execution failures, and 2 for invalid arguments.
 
+### Show a puzzle description
+
+Starting with CLI 0.8.0, `new` also creates an empty UTF-8 file named `description.md` beside the day's `input.txt`. After generating and implementing `CountLines` in the walkthrough above, add a statement, display it, and run the sample with the statement above the answer:
+
+```sh
+printf '# Count lines\n\nCount the lines in the input.\n' > src/main/resources/aoc/2025/day-01/description.md
+./aoc show 2025 1
+./aoc run 2025 1 --sample 1 --show-description
+```
+
+All implementations for that day share the file. Generating another solver preserves its contents. For an existing puzzle you can add the file by hand. `show` reads it directly from the solutions project, even before you have a solver or a configured package. It prints the Markdown as written. A missing or blank file produces an error with the expected path and exit code 1.
+
+`./aoc run 2025 --sample 1 --show-description` prints each selected day's statement once, before that day's results across all languages and parts. If a statement is missing or blank, the CLI warns on stderr and continues. Solver results determine the run's exit code as usual.
+
 ### Run the same puzzle in several languages
 
 Give each implementation its own JVM class name in the package. The implementations share the same input files. For example, create two solvers for the same day, implement their methods, then select which to run:
@@ -176,6 +190,7 @@ src/main/resources/
 └── aoc/
     └── 2025/
         └── day-01/
+            ├── description.md
             ├── input.txt
             └── samples/
                 ├── 01.txt

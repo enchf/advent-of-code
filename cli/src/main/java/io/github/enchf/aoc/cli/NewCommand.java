@@ -27,7 +27,7 @@ import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.nio.file.StandardOpenOption.WRITE;
 
 @Command(name = "new", mixinStandardHelpOptions = true,
-        description = "Create a solver class and its input files.")
+        description = "Create a solver class, its inputs, and a Markdown description.")
 final class NewCommand implements Callable<Integer> {
     private final Path project;
     @ParentCommand private AocCli cli;
@@ -114,10 +114,11 @@ final class NewCommand implements Callable<Integer> {
         String contents = template()
                 .replace("{{package}}", pkg).replace("{{class}}", className)
                 .replace("{{year}}", Integer.toString(year)).replace("{{day}}", Integer.toString(day));
-        Path inputs = project.resolve(Path.of("src/main/resources/aoc", Integer.toString(year), "day-" + padded));
+        Path inputs = project.resolve(PuzzleFiles.dayDirectory(year, day));
         Files.createDirectories(inputs.resolve("samples"));
-        ensureInput(inputs.resolve("input.txt"));
-        ensureInput(inputs.resolve("samples/01.txt"));
+        ensureFile(inputs.resolve(PuzzleFiles.DESCRIPTION));
+        ensureFile(inputs.resolve("input.txt"));
+        ensureFile(inputs.resolve("samples/01.txt"));
         Files.createDirectories(source.getParent());
         Files.writeString(source, contents, CREATE_NEW, WRITE);
         spec.commandLine().getOut().printf("Class: %s%nInputs: %s%n", source, inputs);
@@ -133,7 +134,7 @@ final class NewCommand implements Callable<Integer> {
         }
     }
 
-    private static void ensureInput(Path file) throws IOException {
+    private static void ensureFile(Path file) throws IOException {
         try {
             Files.createFile(file);
         } catch (FileAlreadyExistsException e) {

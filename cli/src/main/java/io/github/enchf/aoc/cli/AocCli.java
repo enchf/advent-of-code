@@ -2,10 +2,12 @@ package io.github.enchf.aoc.cli;
 
 import io.github.enchf.aoc.discovery.DiscoveryReport;
 import io.github.enchf.aoc.discovery.ProblemDiscovery;
+import io.github.enchf.aoc.execution.ProblemId;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
 import javax.lang.model.SourceVersion;
@@ -74,6 +76,38 @@ public final class AocCli {
         } catch (IOException | IllegalArgumentException e) {
             throw new CommandLine.ParameterException(spec.commandLine(),
                     "Could not read " + configFile + ": " + e.getMessage(), e);
+        }
+    }
+
+    String readDescription(ProblemId puzzle) throws IOException {
+        Path file = configFile.resolveSibling(PuzzleFiles.dayDirectory(puzzle.edition(), puzzle.day()))
+                .resolve(PuzzleFiles.DESCRIPTION);
+        String markdown;
+        try {
+            markdown = Files.readString(file);
+        } catch (NoSuchFileException e) {
+            throw new IOException("Description not found: " + file, e);
+        } catch (IOException e) {
+            throw new IOException("Could not read " + file + ": " + e.getMessage(), e);
+        }
+        if (markdown.isBlank()) {
+            throw new IOException("Description is blank: " + file);
+        }
+        return markdown;
+    }
+
+    @Command(name = "show", mixinStandardHelpOptions = true, description = "Print a puzzle's Markdown description.")
+    int show(@Parameters(index = "0", paramLabel = "YEAR", description = "Edition year.") int year,
+             @Parameters(index = "1", paramLabel = "DAY", description = "Puzzle day (1-25).") int day) {
+        try {
+            spec.commandLine().getOut().print(readDescription(new ProblemId(year, day)));
+            spec.commandLine().getOut().flush();
+            return 0;
+        } catch (IllegalArgumentException e) {
+            throw new CommandLine.ParameterException(spec.commandLine().getSubcommands().get("show"), e.getMessage());
+        } catch (IOException e) {
+            spec.commandLine().getErr().println(e.getMessage());
+            return 1;
         }
     }
 
