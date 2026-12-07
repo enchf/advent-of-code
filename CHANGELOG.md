@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/enchf/advent-of-code/compare/v0.7.1...v0.8.0) (2026-12-07)
+
+
+### Features
+
+* **cli:** show puzzle descriptions alongside results ([b263d09](https://github.com/enchf/advent-of-code/commit/b263d09a61d744748f173d57bb1715437bdd2c1d))
+
 ## [0.7.1](https://github.com/enchf/advent-of-code/compare/v0.7.0...v0.7.1) (2026-12-05)
 
 
