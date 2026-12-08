@@ -43,6 +43,8 @@ final class RunCommand implements Callable<Integer> {
     private Integer part;
     @Option(names = "--sample", paramLabel = "N", description = "Use numbered sample N (1-99).")
     private Integer sample;
+    @Option(names = "--all-inputs", description = "Run the official input and every available sample input.")
+    private boolean allInputs;
 
     @Option(names = "--show-description", description = "Print the Markdown description before each day's results.")
     private boolean showDescription;
@@ -57,7 +59,12 @@ final class RunCommand implements Callable<Integer> {
             case 2 -> Set.of(PuzzlePart.TWO);
             default -> throw new IllegalArgumentException("--part must be 1 or 2");
         };
-        List<InputSelection> inputs = sample == null ? List.of() : List.of(InputSelection.sample(sample));
+        if (allInputs && sample != null) {
+            throw new IllegalArgumentException("--all-inputs cannot be combined with --sample");
+        }
+        List<InputSelection> inputs = allInputs
+                ? List.of(InputSelection.official(), InputSelection.allSamples())
+                : sample == null ? List.of() : List.of(InputSelection.sample(sample));
         if (day == null) {
             var edition = EditionPlan.builder().year(year).parts(parts).inputs(inputs).build();
             return RunPlan.builder().includeEdition(edition).build();
