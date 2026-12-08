@@ -5,7 +5,7 @@
     <parent>
         <groupId>io.github.enchf</groupId>
         <artifactId>advent-of-code-parent</artifactId>
-        <version>0.8.0</version>
+        <version>0.8.1</version>
     </parent>
     <artifactId>advent-of-code</artifactId>
     <name>Advent of Code Runner</name>
