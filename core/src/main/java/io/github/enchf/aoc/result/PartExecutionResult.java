@@ -11,7 +11,8 @@ public record PartExecutionResult(
         ExecutionStatus status,
         String answer,
         Duration duration,
-        Throwable error
+        Throwable error,
+        StackTraceElement errorLocation
 ) {
     /** Creates a part execution result and validates its success/failure fields. */
     public PartExecutionResult {
@@ -29,14 +30,26 @@ public record PartExecutionResult(
         }
     }
 
+    /** Maintains the original constructor shape for callers that do not provide a source location. */
+    public PartExecutionResult(PuzzlePart part, ExecutionStatus status, String answer,
+                               Duration duration, Throwable error) {
+        this(part, status, answer, duration, error, null);
+    }
+
     /** Creates a successful result. */
     public static PartExecutionResult succeeded(PuzzlePart part, String answer, Duration duration) {
-        return new PartExecutionResult(part, ExecutionStatus.SUCCEEDED, answer, duration, null);
+        return new PartExecutionResult(part, ExecutionStatus.SUCCEEDED, answer, duration, null, null);
     }
 
     /** Creates a failed result. */
     public static PartExecutionResult failed(PuzzlePart part, Duration duration, Throwable error) {
+        return failed(part, duration, error, null);
+    }
+
+    /** Creates a failed result with the source location of the solver frame that raised the error. */
+    public static PartExecutionResult failed(PuzzlePart part, Duration duration, Throwable error,
+                                             StackTraceElement errorLocation) {
         return new PartExecutionResult(part, ExecutionStatus.FAILED, null, duration,
-                Objects.requireNonNull(error, "error must not be null"));
+                Objects.requireNonNull(error, "error must not be null"), errorLocation);
     }
 }

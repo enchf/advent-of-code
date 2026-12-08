@@ -129,10 +129,19 @@ final class RunCommand implements Callable<Integer> {
             if (partResult.status() == ExecutionStatus.SUCCEEDED) {
                 out.printf("%s: %s (%d ms)%n", label, partResult.answer(), partResult.duration().toMillis());
             } else {
-                err.printf("%s: %s%n", label, partResult.error());
+                String location = formatLocation(partResult.errorLocation());
+                err.printf("%s: %s%s%n", label, partResult.error(), location);
                 succeeded = false;
             }
         }
         return succeeded;
+    }
+
+    private static String formatLocation(StackTraceElement location) {
+        if (location == null || location.getLineNumber() < 1) {
+            return "";
+        }
+        String source = location.getFileName() == null ? location.getClassName() : location.getFileName();
+        return " (" + source + ":" + location.getLineNumber() + ")";
     }
 }

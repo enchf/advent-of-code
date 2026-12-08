@@ -144,19 +144,38 @@ public final class ProblemRunner {
             return PartExecutionResult.succeeded(part, answer,
                     Duration.ofNanos(System.nanoTime() - started));
         } catch (InvocationTargetException exception) {
-            return failedUnlessFatal(part, started, exception.getCause() == null ? exception : exception.getCause());
+            return failedUnlessFatal(part, started,
+                    exception.getCause() == null ? exception : exception.getCause(), problem.solverClass());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
-            return failedUnlessFatal(part, started, exception);
+            return failedUnlessFatal(part, started, exception, problem.solverClass());
         }
     }
 
     private static PartExecutionResult failedUnlessFatal(PuzzlePart part, long started, Throwable error) {
+        return failedUnlessFatal(part, started, error, null);
+    }
+
+    private static PartExecutionResult failedUnlessFatal(PuzzlePart part, long started, Throwable error,
+                                                         Class<?> solverClass) {
         if (error instanceof VirtualMachineError fatal) {
             throw fatal;
         }
         if (error instanceof ThreadDeath fatal) {
             throw fatal;
         }
-        return PartExecutionResult.failed(part, Duration.ofNanos(System.nanoTime() - started), error);
+        StackTraceElement location = solverClass == null ? null : findSolverFrame(error, solverClass);
+        return PartExecutionResult.failed(part, Duration.ofNanos(System.nanoTime() - started), error, location);
+    }
+
+    private static StackTraceElement findSolverFrame(Throwable error, Class<?> solverClass) {
+        String solverName = solverClass.getName();
+        for (StackTraceElement frame : error.getStackTrace()) {
+            String frameClass = frame.getClassName();
+            if ((frameClass.equals(solverName) || frameClass.startsWith(solverName + "$"))
+                    && frame.getLineNumber() > 0) {
+                return frame;
+            }
+        }
+        return null;
     }
 }
