@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/enchf/advent-of-code/compare/v0.8.1...v0.8.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **cli:** add all inputs option ([03c879d](https://github.com/enchf/advent-of-code/commit/03c879df1d819bf3ac26fbdb72ecec97b167c506))
+
 ## [0.8.1](https://github.com/enchf/advent-of-code/compare/v0.8.0...v0.8.1) (2026-12-08)
 
 
