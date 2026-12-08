@@ -21,7 +21,7 @@ Each solver sums the numbers in its sample. Days 1 through 4 each print `42`, in
 <dependency>
     <groupId>io.github.enchf</groupId>
     <artifactId>advent-of-code</artifactId>
-    <version>0.8.1</version> <!-- x-release-please-version -->
+    <version>0.8.2</version> <!-- x-release-please-version -->
 </dependency>
 ```
 
@@ -51,7 +51,7 @@ For Java, save this minimal `pom.xml` at the root of your solutions project. If 
         <dependency>
             <groupId>io.github.enchf</groupId>
             <artifactId>advent-of-code-cli</artifactId>
-            <version>0.8.1</version> <!-- x-release-please-version -->
+            <version>0.8.2</version> <!-- x-release-please-version -->
         </dependency>
     </dependencies>
 
