@@ -3,7 +3,13 @@ package io.github.enchf.aoc.input;
 import io.github.enchf.aoc.discovery.ProblemDescriptor;
 import io.github.enchf.aoc.discovery.PuzzlePart;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -32,6 +38,23 @@ class ClasspathInputLoaderTest {
         List<PuzzleInput> all = loader.load(problem, InputSelection.allSamples());
         assertEquals(List.of("sample-01", "sample-02"), all.stream().map(PuzzleInput::name).toList());
         assertEquals(List.of("sample-one\n", "sample-two\n"), all.stream().map(PuzzleInput::content).toList());
+    }
+
+    @Test
+    void loadsAllSamplesFromTheConfiguredClassLoader(@TempDir Path resources) throws IOException {
+        Path samples = Files.createDirectories(resources.resolve("aoc/2031/day-07/samples"));
+        Files.writeString(samples.resolve("01.txt"), "isolated-one\n");
+        Files.writeString(samples.resolve("02.txt"), "isolated-two\n");
+        ProblemDescriptor isolated = new ProblemDescriptor(2031, 7, Object.class, Set.of(PuzzlePart.ONE));
+
+        try (URLClassLoader classLoader = new URLClassLoader(new URL[] {resources.toUri().toURL()}, null)) {
+            var isolatedLoader = new ClasspathInputLoader(classLoader);
+            assertEquals("isolated-one\n", isolatedLoader.load(isolated, InputSelection.sample(1)).get(0).content());
+
+            List<PuzzleInput> all = isolatedLoader.load(isolated, InputSelection.allSamples());
+            assertEquals(List.of("sample-01", "sample-02"), all.stream().map(PuzzleInput::name).toList());
+            assertEquals(List.of("isolated-one\n", "isolated-two\n"), all.stream().map(PuzzleInput::content).toList());
+        }
     }
 
     @Test
