@@ -74,7 +74,9 @@ public final class ClasspathInputLoader implements InputLoader {
         String wildcard = samplesRoot + "/*.txt";
         Map<Integer, PuzzleInput> samples = new TreeMap<>();
 
+        // Include the configured classloader, as single-resource lookups do.
         try (ScanResult scanResult = new ClassGraph()
+                .enableClassLoaders(classLoader)
                 .enableClasspath()
                 .enableNonSystemModules()
                 .acceptPaths(samplesRoot)
