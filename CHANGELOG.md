@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.3](https://github.com/enchf/advent-of-code/compare/v0.8.2...v0.8.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **core:** document IO input helpers ([d42a794](https://github.com/enchf/advent-of-code/commit/d42a794cf1560a0abea9bc856711e419a3027972))
+* **input:** load all samples from the configured classloader ([3c7502f](https://github.com/enchf/advent-of-code/commit/3c7502fef25b0c0be26cf82194281ca26376d9c7))
+* **input:** load all samples from the configured classloader ([4d260d9](https://github.com/enchf/advent-of-code/commit/4d260d903fb89c57a4c1e7e37474ede24e6a2e86))
+
 ## [0.8.2](https://github.com/enchf/advent-of-code/compare/v0.8.1...v0.8.2) (2026-12-08)
 
 
