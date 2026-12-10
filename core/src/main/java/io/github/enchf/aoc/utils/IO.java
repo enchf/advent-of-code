@@ -1,0 +1,52 @@
+package io.github.enchf.aoc.utils;
+
+import lombok.experimental.UtilityClass;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+/**
+ * Provides utilities for converting Advent of Code puzzle input into lines.
+ *
+ * <p>Line-oriented methods trim whitespace at the beginning and end of the
+ * input before splitting it on newline characters.
+ */
+@UtilityClass
+public class IO {
+    /**
+     * Returns the input as a list of lines.
+     *
+     * @param input puzzle input text
+     * @return the trimmed input split into lines
+     */
+    public List<String> lines(String input) {
+        return inputLinesAs(input, Function.identity());
+    }
+
+    /**
+     * Returns a stream of lines from the input.
+     *
+     * <p>The stream is backed by the input's trimmed text and can be consumed
+     * only once.
+     *
+     * @param input puzzle input text
+     * @return a stream containing the input lines
+     */
+    public Stream<String> linesStream(String input) {
+        return Arrays.stream(input.trim().split("\\n"));
+    }
+
+    /**
+     * Converts each input line and returns the converted values as a list.
+     *
+     * @param input puzzle input text
+     * @param converter function applied to each line
+     * @param <T> type produced by the converter
+     * @return the converted input lines
+     */
+    public <T> List<T> inputLinesAs(String input, Function<String, T> converter) {
+        return linesStream(input).map(converter).toList();
+    }
+}
