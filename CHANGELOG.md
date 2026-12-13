@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.4](https://github.com/enchf/advent-of-code/compare/v0.8.3...v0.8.4) (2026-12-13)
+
+
+### Bug Fixes
+
+* **execution:** report solver errors as failed parts ([7750843](https://github.com/enchf/advent-of-code/commit/7750843ad099c5f66048163d4984f8a40c498219))
+* **execution:** report solver errors as failed parts ([a797d0e](https://github.com/enchf/advent-of-code/commit/a797d0ef74ce105ce9e0ed70e212e85e8aead661))
+
 ## [0.8.3](https://github.com/enchf/advent-of-code/compare/v0.8.2...v0.8.3) (2026-12-10)
 
 
