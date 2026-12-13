@@ -62,6 +62,22 @@ class ProblemRunnerTest {
     }
 
     @Test
+    void recordsSolverErrorsAsFailedPartResultsAndContinues() {
+        ProblemRunner runner = runner(NotImplementedYet.class, IndependentParts.class);
+        RunPlan plan = RunPlan.builder()
+                .includeEdition(EditionPlan.builder().year(2025).input(InputSelection.custom("inline", "x")).build())
+                .build();
+
+        var report = runner.run(plan);
+
+        assertEquals(2, report.results().size());
+        var failed = report.results().get(1).parts().get(0);
+        assertEquals(ExecutionStatus.FAILED, failed.status());
+        assertEquals("not implemented", failed.error().getMessage());
+        assertEquals(ExecutionStatus.SUCCEEDED, report.results().get(0).parts().get(0).status());
+    }
+
+    @Test
     void reportsUnsupportedRequestedParts() {
         ProblemRunner runner = runner(ClassGraphProblemFixture.class);
         var report = runner.run(planFor(2025, 1, PuzzlePart.TWO));
@@ -139,5 +155,12 @@ class ProblemRunnerTest {
         public OnePartThrows() { }
         public String solvePartOne(String input) { throw new IllegalArgumentException("bad input"); }
         public String solvePartTwo(String input) { return "ok"; }
+    }
+
+    @AdventProblem(edition = 2025, day = 12)
+    public static class NotImplementedYet implements PartOneSolver {
+        public NotImplementedYet() { }
+        // Kotlin's TODO() and Scala's ??? throw Error subclasses.
+        public String solvePartOne(String input) { throw new Error("not implemented"); }
     }
 }
