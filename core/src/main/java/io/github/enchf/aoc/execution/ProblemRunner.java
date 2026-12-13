@@ -146,7 +146,9 @@ public final class ProblemRunner {
         } catch (InvocationTargetException exception) {
             return failedUnlessFatal(part, started,
                     exception.getCause() == null ? exception : exception.getCause(), problem.solverClass());
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+        } catch (Throwable exception) {
+            // Kotlin's TODO() and Scala's ??? throw Errors, and JVM languages without checked
+            // exceptions can throw undeclared ones; only VM-level failures stop the run.
             return failedUnlessFatal(part, started, exception, problem.solverClass());
         }
     }
