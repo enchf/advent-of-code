@@ -60,14 +60,31 @@ public class IO {
      * @return a ragged grid containing the input lines
      */
     public Grid toGrid(String input) {
+        return Grid.ragged(parseGridRows(input));
+    }
+
+    /**
+     * Converts puzzle input into a rectangular grid, preserving leading and trailing spaces
+     * in rows. Each input line represents a row. Line terminators are normalized,
+     * and a final line terminator does not add an extra row.
+     *
+     * @param input puzzle input text
+     * @return a rectangular grid containing the input lines
+     * @throws IllegalArgumentException if input rows have different widths
+     */
+    public Grid.RectangularGrid toRectangularGrid(String input) {
+        return Grid.rectangular(parseGridRows(input));
+    }
+
+    private List<String> parseGridRows(String input) {
         if (input.isEmpty()) {
-            return Grid.ragged(List.of());
+            return List.of();
         }
         String normalized = input.replace("\r\n", "\n").replace('\r', '\n');
         List<String> rows = new ArrayList<>(Arrays.asList(normalized.split("\\n", -1)));
         if (normalized.endsWith("\n")) {
             rows.remove(rows.size() - 1);
         }
-        return Grid.ragged(rows);
+        return rows;
     }
 }
