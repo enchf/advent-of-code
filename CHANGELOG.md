@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.5](https://github.com/enchf/advent-of-code/compare/v0.8.4...v0.8.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* **core:** preserve grid geometry and add grid utilities ([9d9365e](https://github.com/enchf/advent-of-code/commit/9d9365e7ee969a198b7279fdf5b592b3c321b615))
+
 ## [0.8.4](https://github.com/enchf/advent-of-code/compare/v0.8.3...v0.8.4) (2026-12-13)
 
 
