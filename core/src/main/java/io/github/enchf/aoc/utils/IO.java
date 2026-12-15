@@ -2,6 +2,7 @@ package io.github.enchf.aoc.utils;
 
 import lombok.experimental.UtilityClass;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -48,5 +49,25 @@ public class IO {
      */
     public <T> List<T> inputLinesAs(String input, Function<String, T> converter) {
         return linesStream(input).map(converter).toList();
+    }
+
+    /**
+     * Converts puzzle input into a grid, preserving leading and trailing spaces
+     * in rows. Each input line represents a row. Line terminators are normalized,
+     * and a final line terminator does not add an extra row.
+     *
+     * @param input puzzle input text
+     * @return a ragged grid containing the input lines
+     */
+    public Grid toGrid(String input) {
+        if (input.isEmpty()) {
+            return Grid.ragged(List.of());
+        }
+        String normalized = input.replace("\r\n", "\n").replace('\r', '\n');
+        List<String> rows = new ArrayList<>(Arrays.asList(normalized.split("\\n", -1)));
+        if (normalized.endsWith("\n")) {
+            rows.remove(rows.size() - 1);
+        }
+        return Grid.ragged(rows);
     }
 }
