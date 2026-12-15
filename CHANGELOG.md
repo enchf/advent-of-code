@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.6](https://github.com/enchf/advent-of-code/compare/v0.8.5...v0.8.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* **core:** support rectangular grids from input ([c89ede6](https://github.com/enchf/advent-of-code/commit/c89ede6e53b9a056e3542dafeeafaf297948c1fb))
+
 ## [0.8.5](https://github.com/enchf/advent-of-code/compare/v0.8.4...v0.8.5) (2026-12-15)
 
 
