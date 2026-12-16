@@ -50,6 +50,39 @@ class GridTest {
     }
 
     @Test
+    void iteratesAllCellsInRowMajorOrderAsAStreamAndList() {
+        Grid grid = Grid.rectangular(List.of("ab", "cd"));
+        List<Grid.Cell> expected = List.of(
+                new Grid.Cell(new Grid.Position(0, 0), "a"),
+                new Grid.Cell(new Grid.Position(0, 1), "b"),
+                new Grid.Cell(new Grid.Position(1, 0), "c"),
+                new Grid.Cell(new Grid.Position(1, 1), "d"));
+
+        assertEquals(expected, grid.cells().toList());
+        assertEquals(expected, grid.cellsList());
+    }
+
+    @Test
+    void iteratesOnlyExistingCellsInRaggedRowsAndPreservesSpaces() {
+        Grid grid = Grid.ragged(List.of("a ", "bc", ""));
+
+        assertEquals(List.of(
+                        new Grid.Cell(new Grid.Position(0, 0), "a"),
+                        new Grid.Cell(new Grid.Position(0, 1), " "),
+                        new Grid.Cell(new Grid.Position(1, 0), "b"),
+                        new Grid.Cell(new Grid.Position(1, 1), "c")),
+                grid.cellsList());
+    }
+
+    @Test
+    void emptyGridHasNoCells() {
+        Grid grid = Grid.ragged(List.of());
+
+        assertTrue(grid.cells().toList().isEmpty());
+        assertTrue(grid.cellsList().isEmpty());
+    }
+
+    @Test
     void trimsRaggedGridToAnExplicitRectangularGrid() {
         Grid.RectangularGrid trimmed = Grid.ragged(List.of("abcd", "xy", "123")).trimToShortestRow();
 

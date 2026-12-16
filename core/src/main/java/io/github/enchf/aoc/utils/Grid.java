@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Represents a character grid as an immutable list of rows.
@@ -67,6 +69,9 @@ public class Grid {
 
     /** A neighboring cell and the direction and value found there. */
     public record Neighbor(Direction direction, Position position, String value) {}
+
+    /** A cell identified by its position and character value. */
+    public record Cell(Position position, String value) {}
 
     /**
      * Creates a grid from its rows.
@@ -185,6 +190,30 @@ public class Grid {
             column.append(x < row.length() ? row.charAt(x) : ' ');
         }
         return Optional.of(column.toString());
+    }
+
+    /**
+     * Returns the cells in row-major order, omitting positions that do not exist
+     * in ragged rows.
+     *
+     * @return a stream of existing cells
+     */
+    public Stream<Cell> cells() {
+        return IntStream.range(0, grid.size())
+                .boxed()
+                .flatMap(rowIndex -> IntStream.range(0, grid.get(rowIndex).length())
+                        .mapToObj(columnIndex -> new Cell(
+                                new Position(rowIndex, columnIndex),
+                                String.valueOf(grid.get(rowIndex).charAt(columnIndex)))));
+    }
+
+    /**
+     * Returns all cells in row-major order as an immutable list.
+     *
+     * @return a list of existing cells
+     */
+    public List<Cell> cellsList() {
+        return cells().toList();
     }
 
     private List<Neighbor> directionsToNeighbor(Position position, List<Direction> directions) {
