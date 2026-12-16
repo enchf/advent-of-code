@@ -12,7 +12,8 @@ import java.util.stream.Stream;
  * Provides utilities for converting Advent of Code puzzle input into lines.
  *
  * <p>Line-oriented methods trim whitespace at the beginning and end of the
- * input before splitting it on newline characters.
+ * input before splitting it into lines. LF, CRLF and CR line endings are
+ * all accepted.
  */
 @UtilityClass
 public class IO {
@@ -36,7 +37,7 @@ public class IO {
      * @return a stream containing the input lines
      */
     public Stream<String> linesStream(String input) {
-        return Arrays.stream(input.trim().split("\\n"));
+        return Arrays.stream(input.trim().split("\\R"));
     }
 
     /**
