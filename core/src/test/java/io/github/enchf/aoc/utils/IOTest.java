@@ -21,4 +21,11 @@ class IOTest {
     void inputLinesAsConvertsEachLine() {
         assertEquals(List.of(1, 2, 3), IO.inputLinesAs("1\n2\n3", Integer::parseInt));
     }
+
+    @Test
+    void linesAcceptsCrlfAndCrLineEndings() {
+        assertEquals(List.of("10", "20", "30"), IO.lines("10\r\n20\r\n30\r\n"));
+        assertEquals(List.of("10", "20", "30"), IO.lines("10\r20\r30"));
+        assertEquals(List.of(1, 2), IO.inputLinesAs("1\r\n2\r\n", Integer::parseInt));
+    }
 }
