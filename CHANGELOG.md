@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.8](https://github.com/enchf/advent-of-code/compare/v0.8.7...v0.8.8) (2026-12-16)
+
+
+### Bug Fixes
+
+* **core:** add grid rendering and position movement ([3971f86](https://github.com/enchf/advent-of-code/commit/3971f86f560791c335ec0bf4c2adaf0086d6d6f4))
+
 ## [0.8.7](https://github.com/enchf/advent-of-code/compare/v0.8.6...v0.8.7) (2026-12-16)
 
 
