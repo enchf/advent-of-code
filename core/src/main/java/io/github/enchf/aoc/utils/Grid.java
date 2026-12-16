@@ -19,7 +19,31 @@ public class Grid {
     private final List<String> grid;
 
     /** A zero-based location in the grid. */
-    public record Position(int row, int column) {}
+    public record Position(int row, int column) {
+        /** Returns a new position one cell away in the given direction. */
+        public Position move(Direction direction) {
+            return move(direction, 1);
+        }
+
+        /**
+         * Returns a new position moved the given number of cells in the given direction.
+         *
+         * @param direction direction to move
+         * @param distance non-negative number of cells to move
+         * @return the resulting position
+         * @throws IllegalArgumentException if distance is negative
+         * @throws ArithmeticException if the resulting coordinate overflows
+         */
+        public Position move(Direction direction, int distance) {
+            Objects.requireNonNull(direction, "direction must not be null");
+            if (distance < 0) {
+                throw new IllegalArgumentException("distance must not be negative");
+            }
+            return new Position(
+                    Math.addExact(row, Math.multiplyExact(direction.rowOffset(), distance)),
+                    Math.addExact(column, Math.multiplyExact(direction.columnOffset(), distance)));
+        }
+    }
 
     /** Directions to adjacent cells, with offsets measured in rows and columns. */
     public enum Direction {
@@ -53,7 +77,7 @@ public class Grid {
         /** Returns the position reached by applying this direction. */
         public Position from(Position position) {
             Objects.requireNonNull(position, "position must not be null");
-            return new Position(position.row() + rowOffset(), position.column() + columnOffset());
+            return position.move(this);
         }
 
         /** Returns directions for orthogonally adjacent cells. */
@@ -214,6 +238,16 @@ public class Grid {
      */
     public List<Cell> cellsList() {
         return cells().toList();
+    }
+
+    /**
+     * Returns the grid rows separated by line feeds, without padding ragged rows.
+     *
+     * @return the rows joined as text
+     */
+    @Override
+    public String toString() {
+        return String.join("\n", grid);
     }
 
     private List<Neighbor> directionsToNeighbor(Position position, List<Direction> directions) {
