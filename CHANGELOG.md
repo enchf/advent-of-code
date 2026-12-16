@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.7](https://github.com/enchf/advent-of-code/compare/v0.8.6...v0.8.7) (2026-12-16)
+
+
+### Bug Fixes
+
+* **core:** expose grid cell iteration ([54b27da](https://github.com/enchf/advent-of-code/commit/54b27daabd2c5ea5b858700c23aed3dca7679c1f))
+
 ## [0.8.6](https://github.com/enchf/advent-of-code/compare/v0.8.5...v0.8.6) (2026-12-15)
 
 
